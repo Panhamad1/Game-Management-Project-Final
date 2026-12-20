@@ -10,6 +10,7 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField] private float attackRadius = 1f;
     [SerializeField] private float attackStaminaCost = 15f;
     [SerializeField] private float comboResetTime = 1.2f;
+    [SerializeField] private float attackCooldown = 0.35f;
     [SerializeField] private LayerMask enemyLayer;
 
     [Header("Block & Parry")]
@@ -31,12 +32,14 @@ public class PlayerCombat : MonoBehaviour
     public float BlockDamageMultiplier => blockDamageMultiplier;
 
     public event Action<float, float> OnStaminaChanged;
+    public event Action OnParrySuccess;
 
     private bool IsBlockHeld => blockAction != null && blockAction.action.IsPressed();
 
     private int comboStep;
-    private float lastAttackTime;
+    private float lastAttackTime = -999f;
     private float parryTimer;
+    private float parrySuccessTimer;
     private float lastStaminaUseTime;
 
     private void Awake()
@@ -82,9 +85,29 @@ public class PlayerCombat : MonoBehaviour
         if (parryTimer > 0f)
             parryTimer -= Time.deltaTime;
 
+        if (parrySuccessTimer > 0f)
+            parrySuccessTimer -= Time.deltaTime;
+
         UpdateBlock();
         RegenerateStamina();
     }
+
+#if UNITY_EDITOR
+    private void OnGUI()
+    {
+        float center = Screen.width * 0.5f;
+
+        if (parrySuccessTimer > 0f)
+            GUI.Box(new Rect(center - 90f, 20f, 180f, 40f), "PARRY!");
+        else if (parryTimer > 0f)
+            GUI.Box(new Rect(center - 90f, 20f, 180f, 40f), "PARRY READY");
+        else if (IsBlocking)
+            GUI.Box(new Rect(center - 90f, 20f, 180f, 40f), "BLOCKING");
+
+        GUI.Box(new Rect(center - 90f, 66f, 180f, 30f),
+            $"STAMINA: {Mathf.CeilToInt(CurrentStamina)} / {Mathf.CeilToInt(maxStamina)}");
+    }
+#endif
 
     public bool TryParry()
     {
@@ -92,13 +115,15 @@ public class PlayerCombat : MonoBehaviour
             return false;
 
         parryTimer = 0f;
+        parrySuccessTimer = 0.8f;
+        OnParrySuccess?.Invoke();
         Debug.Log("Parry!");
         return true;
     }
 
     private void OnAttackPerformed(InputAction.CallbackContext ctx)
     {
-        if (IsBlocking || !ConsumeStamina(attackStaminaCost))
+        if (IsBlocking || Time.time - lastAttackTime < attackCooldown || !ConsumeStamina(attackStaminaCost))
             return;
 
         if (Time.time - lastAttackTime > comboResetTime)

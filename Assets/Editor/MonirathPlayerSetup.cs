@@ -83,11 +83,21 @@ public static class MonirathPlayerSetup
                         throw new Exception("Left-click did not trigger attack");
                     }
                     Require(combat.CurrentStamina == 85f, "Left-click attacks and spends stamina");
+                    InputSystem.QueueStateEvent(mouse, new MouseState());
+                    InputSystem.Update();
+                    InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
+                    InputSystem.Update();
+                    CheckRegression(combat.CurrentStamina == 85f, "Attack cooldown prevents instant second attack");
+                    bool parried = false;
+                    Action onParry = () => parried = true;
+                    combat.OnParrySuccess += onParry;
                     InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Right));
                     InputSystem.Update();
                     float beforeParry = health.CurrentHealth;
                     health.TakeDamage(10f);
-                    CheckRegression(health.CurrentHealth == beforeParry, "Parry cancels damage before the next combat Update");
+                    combat.OnParrySuccess -= onParry;
+                    CheckRegression(health.CurrentHealth == beforeParry && parried,
+                        "Parry cancels damage and fires OnParrySuccess before the next combat Update");
                     until = Time.time + 1f;
                     break;
                 case 3:
@@ -137,6 +147,8 @@ public static class MonirathPlayerSetup
                     health.OnDied += () => died = true;
                     health.TakeDamage(100f);
                     Require(health.IsDead && died, "Zero health signals death");
+                    CheckRegression(!player.GetComponent<PlayerMovement>().enabled && !combat.enabled,
+                        "Death disables movement and combat");
                     SessionState.EraseBool("MonirathPlayerTest");
                     Debug.Log($"PLAYER PLAY MODE REGRESSION FAILURES: {regressionFailures}");
                     EditorApplication.Exit(regressionFailures == 0 ? 0 : 1);

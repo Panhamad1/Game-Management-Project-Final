@@ -12,11 +12,13 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     public event Action OnDied;
 
     private PlayerCombat combat;
+    private PlayerMovement movement;
 
     private void Awake()
     {
         CurrentHealth = maxHealth;
         combat = GetComponent<PlayerCombat>();
+        movement = GetComponent<PlayerMovement>();
     }
 
     public void TakeDamage(float amount)
@@ -38,6 +40,8 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
         if (IsDead)
         {
+            if (movement != null) movement.enabled = false;
+            if (combat != null) combat.enabled = false;
             Debug.Log("Player died.");
             OnDied?.Invoke();
         }
