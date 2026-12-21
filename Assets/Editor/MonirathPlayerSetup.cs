@@ -25,8 +25,12 @@ public static class MonirathPlayerSetup
 
     public static void Run()
     {
+        stage = 0;
+        regressionFailures = 0;
+        staminaReturnedWhileHeld = false;
         EditorSceneManager.OpenScene(ScenePath);
         SessionState.SetBool("MonirathPlayerTest", true);
+        EditorApplication.playModeStateChanged -= OnPlayMode;
         EditorApplication.playModeStateChanged += OnPlayMode;
         EditorApplication.EnterPlaymode();
     }
@@ -145,6 +149,9 @@ public static class MonirathPlayerSetup
                         "Releasing exhausted block allows stamina to recover");
                     bool died = false;
                     health.OnDied += () => died = true;
+                    health.TakeDamage(float.NaN);
+                    CheckRegression(!float.IsNaN(health.CurrentHealth) && !health.IsDead,
+                        "NaN damage is ignored");
                     health.TakeDamage(100f);
                     Require(health.IsDead && died, "Zero health signals death");
                     CheckRegression(!player.GetComponent<PlayerMovement>().enabled && !combat.enabled,
@@ -158,6 +165,7 @@ public static class MonirathPlayerSetup
         }
         catch (Exception error)
         {
+            SessionState.EraseBool("MonirathPlayerTest");
             Debug.LogException(error);
             EditorApplication.Exit(1);
         }
