@@ -1,4 +1,7 @@
+using System;
+
 public interface IDamageable
 {
-    void TakeDamage(float amount);
+    bool IsAlive { get; }
+    void TakeDamage(float amount, Action onParried = null);
 }

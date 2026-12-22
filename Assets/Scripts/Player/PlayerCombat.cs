@@ -313,7 +313,11 @@ public class PlayerCombat : MonoBehaviour
 
         foreach (Collider hit in hits)
         {
-            if (hit.TryGetComponent(out IDamageable target) && hit.gameObject != gameObject)
+            if (hit.gameObject == gameObject) continue;
+
+            if (hit.TryGetComponent(out EnemyHealth enemy))
+                enemy.TakeDamage(attackDamage, transform.position);
+            else if (hit.TryGetComponent(out IDamageable target))
                 target.TakeDamage(attackDamage);
         }
     }

@@ -1,0 +1,51 @@
+using UnityEngine;
+
+public class WaveManager : MonoBehaviour
+{
+    [SerializeField] private Transform player;
+    [SerializeField] private Transform spawnPoint;
+    [SerializeField] private EnemyAI[] waves;
+
+    private EnemyAI currentEnemy;
+
+    public Transform Player => player;
+    public int WaveNumber { get; private set; }
+    public int WaveCount => waves == null ? 0 : waves.Length;
+    public bool HasActiveEnemy => currentEnemy != null;
+
+    public bool IsConfigured()
+    {
+        if (player == null || spawnPoint == null || WaveCount == 0) return false;
+
+        foreach (EnemyAI prefab in waves)
+        {
+            if (prefab == null || !prefab.TryGetComponent(out EnemyHealth _) ||
+                !prefab.TryGetComponent(out CharacterController _)) return false;
+        }
+
+        return true;
+    }
+
+    public void SpawnNextWave()
+    {
+        if (HasActiveEnemy || WaveNumber >= WaveCount) return;
+
+        EnemyAI prefab = waves[WaveNumber];
+
+        // The spawn marker sits on the floor. The capsule's pivot is at its center.
+        CharacterController body = prefab.GetComponent<CharacterController>();
+        float heightAboveGround = (body.height * 0.5f - body.center.y) * prefab.transform.localScale.y;
+        Vector3 position = spawnPoint.position + Vector3.up * heightAboveGround;
+
+        currentEnemy = Instantiate(prefab, position, spawnPoint.rotation);
+        currentEnemy.SetTarget(player);
+
+        if (player.TryGetComponent(out TestPlayerAttack testAttack))
+        {
+            testAttack.SetTarget(currentEnemy.GetComponent<EnemyHealth>());
+        }
+
+        WaveNumber++;
+        Debug.Log($"Wave {WaveNumber}/{WaveCount}: {prefab.name}", this);
+    }
+}

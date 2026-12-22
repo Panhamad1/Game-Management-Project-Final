@@ -12,6 +12,8 @@ public class TrainingDummy : MonoBehaviour, IDamageable
     private float respawnTimer;
     private bool defeated;
 
+    public bool IsAlive => !defeated;
+
     private MeshRenderer[] renderers;
     private Color[] baseColors;
     private Transform healthBarFill;
@@ -64,7 +66,7 @@ public class TrainingDummy : MonoBehaviour, IDamageable
         }
     }
 
-    public void TakeDamage(float amount)
+    public void TakeDamage(float amount, System.Action onParried = null)
     {
         if (defeated || float.IsNaN(amount) || float.IsInfinity(amount) || amount <= 0f)
             return;

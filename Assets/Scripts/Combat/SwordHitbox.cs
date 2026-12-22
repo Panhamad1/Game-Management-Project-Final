@@ -73,7 +73,10 @@ public class SwordHitbox : MonoBehaviour
             return;
 
         lastHitTimes[target] = Time.time;
-        target.TakeDamage(damage);
+        if (target is EnemyHealth enemy)
+            enemy.TakeDamage(damage, owner.transform.position);
+        else
+            target.TakeDamage(damage);
         OnHitLanded?.Invoke();
     }
 

@@ -7,6 +7,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     public float CurrentHealth { get; private set; }
     public bool IsDead => CurrentHealth <= 0f;
+    public bool IsAlive => !IsDead;
 
     public event Action<float, float> OnHealthChanged;
     public event Action OnDied;
@@ -26,7 +27,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         animator = GetComponentInChildren<Animator>();
     }
 
-    public void TakeDamage(float amount)
+    public void TakeDamage(float amount, Action onParried = null)
     {
         if (IsDead || float.IsNaN(amount) || float.IsInfinity(amount) || amount <= 0f)
             return;
@@ -35,7 +36,10 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         if (combat != null)
         {
             if (combat.TryParry())
+            {
+                onParried?.Invoke();
                 return;
+            }
 
             if (combat.IsBlocking)
             {
@@ -44,7 +48,9 @@ public class PlayerHealth : MonoBehaviour, IDamageable
             }
         }
 
+        float previousHealth = CurrentHealth;
         CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
+        Debug.Log($"Player took {previousHealth - CurrentHealth:0.##} damage. Player HP: {CurrentHealth:0.##}/{maxHealth:0.##}", this);
         OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
 
         if (IsDead)
