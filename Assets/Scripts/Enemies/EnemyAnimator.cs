@@ -21,6 +21,7 @@ public class EnemyAnimator : MonoBehaviour
         (animator.IsInTransition(0) && IsAttackState(animator.GetNextAnimatorStateInfo(0)));
 
     public bool HasCombo => animator.HasState(0, ComboState);
+    public bool HasShield => animator.HasState(0, BlockState);
 
     private static bool IsAttackState(AnimatorStateInfo state)
     {

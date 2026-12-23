@@ -8,8 +8,6 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class SwordHitbox : MonoBehaviour
 {
-    [SerializeField] private float rehitCooldown = 0.30f;
-
     public event Action OnHitLanded;
 
     private Collider hitboxCollider;
@@ -17,7 +15,8 @@ public class SwordHitbox : MonoBehaviour
     private LayerMask enemyLayer;
     private float damage;
     private bool isActive;
-    private readonly Dictionary<IDamageable, float> lastHitTimes = new Dictionary<IDamageable, float>();
+    private readonly HashSet<IDamageable> hitTargets = new HashSet<IDamageable>();
+    private readonly Collider[] nearbyTargets = new Collider[16];
 
     private void Awake()
     {
@@ -41,7 +40,7 @@ public class SwordHitbox : MonoBehaviour
 
     public void BeginSwing()
     {
-        lastHitTimes.Clear();
+        hitTargets.Clear();
         isActive = true;
         if (hitboxCollider != null)
             hitboxCollider.enabled = true;
@@ -52,6 +51,22 @@ public class SwordHitbox : MonoBehaviour
         isActive = false;
         if (hitboxCollider != null)
             hitboxCollider.enabled = false;
+    }
+
+    public void CheckForwardReach(float range)
+    {
+        Vector3 origin = owner.transform.position + Vector3.up;
+        int count = Physics.OverlapSphereNonAlloc(origin, range, nearbyTargets, enemyLayer, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+        {
+            Collider target = nearbyTargets[i];
+            Vector3 direction = target.bounds.center - origin;
+            float height = direction.y;
+            direction.y = 0f;
+            if (Mathf.Abs(height) > 1.4f || Vector3.Dot(owner.transform.forward, direction.normalized) < 0.65f)
+                continue;
+            TryHit(target);
+        }
     }
 
     private void OnTriggerEnter(Collider other) => TryHit(other);
@@ -68,11 +83,9 @@ public class SwordHitbox : MonoBehaviour
         if (!other.TryGetComponent(out IDamageable target))
             return;
 
-        // Allow multi-hit swings (e.g., spin/double slash) to hit again after rehitCooldown.
-        if (lastHitTimes.TryGetValue(target, out float lastTime) && Time.time - lastTime < rehitCooldown)
+        if (!target.IsAlive || !hitTargets.Add(target))
             return;
 
-        lastHitTimes[target] = Time.time;
         if (target is EnemyHealth enemy)
             enemy.TakeDamage(damage, owner.transform.position);
         else

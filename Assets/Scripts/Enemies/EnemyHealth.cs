@@ -6,6 +6,10 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     [SerializeField] private bool blocksFrontHits;
 
     public bool IsAlive => health > 0;
+    public void DieInWater()
+    {
+        if (IsAlive) ApplyDamage(health);
+    }
     public float CurrentHealth => health;
     public float MaxHealth { get; private set; }
     public int ShieldStamina => shieldStamina;
@@ -74,6 +78,8 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     private void UseShieldStamina()
     {
         shieldStamina--;
+        CombatFeedback.Show(transform, shieldStamina > 0 ? "BLOCK" : "GUARD BROKEN", Color.cyan);
+        CombatFeedback.Play(transform, CombatFeedback.Sound.ShieldBlock);
         Debug.Log($"Shield blocked the hit! Stamina: {shieldStamina}/{MaxShieldStamina}", this);
         if (shieldStamina > 0)
         {
@@ -96,7 +102,10 @@ public class EnemyHealth : MonoBehaviour, IDamageable
 
     private void ApplyDamage(float damage)
     {
+        float previousHealth = health;
         health = Mathf.Max(0, health - damage);
+        CombatFeedback.Show(transform, (previousHealth - health).ToString("0.#"), Color.yellow);
+        CombatFeedback.Play(transform, CombatFeedback.Sound.SwordHit);
         Debug.Log("Enemy HP: " + health, this);
         FlashRed();
 

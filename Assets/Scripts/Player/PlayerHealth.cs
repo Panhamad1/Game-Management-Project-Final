@@ -48,10 +48,25 @@ public class PlayerHealth : MonoBehaviour, IDamageable
             }
         }
 
+        ApplyDamage(amount, wasBlocked);
+    }
+
+    public void DieInWater()
+    {
+        if (IsAlive) ApplyDamage(CurrentHealth, false);
+    }
+
+    private void ApplyDamage(float amount, bool wasBlocked)
+    {
         float previousHealth = CurrentHealth;
         CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
         Debug.Log($"Player took {previousHealth - CurrentHealth:0.##} damage. Player HP: {CurrentHealth:0.##}/{maxHealth:0.##}", this);
         OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
+        if (!wasBlocked)
+        {
+            CombatFeedback.Show(transform, (previousHealth - CurrentHealth).ToString("0.#"), new Color(1f, 0.35f, 0.3f));
+            CombatFeedback.Play(transform, CombatFeedback.Sound.SwordHit);
+        }
 
         if (IsDead)
         {
@@ -69,7 +84,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         }
         else if (wasBlocked)
         {
-            combat.TriggerBlockImpact();
+            combat.RegisterBlock();
         }
         else if (animator != null)
         {

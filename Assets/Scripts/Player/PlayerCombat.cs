@@ -21,7 +21,13 @@ public class PlayerCombat : MonoBehaviour
     [Header("Block & Parry")]
     [SerializeField] private float parryWindow = 0.25f;
     [SerializeField] private float blockDamageMultiplier = 0.3f;
-    [SerializeField] private float blockStaminaDrainPerSec = 10f;
+    [SerializeField] private float guardRecoveryTime = 3f;
+    private const int GuardCapacity = 3;
+    private int guardCharges = GuardCapacity;
+    private float guardReadyTime;
+    private bool CanGuard => guardCharges > 0;
+    private bool WantsToBlock => IsBlockHeld && CanGuard && !IsAttacking;
+    private GUIStyle guardStyle;
 
     [Header("Stamina")]
     [SerializeField] private float maxStamina = 100f;
@@ -33,7 +39,7 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField] private InputActionReference blockAction;
 
     public float CurrentStamina { get; private set; }
-    public bool IsBlocking { get; private set; }
+    public bool IsBlocking => WantsToBlock;
     public bool IsAttacking => Time.time - lastAttackTime < attackMoveLockTime;
     public float BlockDamageMultiplier => blockDamageMultiplier;
 
@@ -48,7 +54,6 @@ public class PlayerCombat : MonoBehaviour
     private bool swingWindowOpen;
     private float hitstopTimer;
     private float parryTimer;
-    private float parrySuccessTimer;
     private float lastStaminaUseTime;
     private Animator animator;
     private PlayerHealth health;
@@ -111,7 +116,6 @@ public class PlayerCombat : MonoBehaviour
             blockAction.action.Disable();
         }
 
-        IsBlocking = false;
         parryTimer = 0f;
         queuedAttack = false;
         swingWindowOpen = false;
@@ -123,11 +127,11 @@ public class PlayerCombat : MonoBehaviour
 
     private void Update()
     {
+        if (!CanGuard && Time.time >= guardReadyTime)
+            guardCharges = GuardCapacity;
+
         if (parryTimer > 0f)
             parryTimer -= Time.deltaTime;
-
-        if (parrySuccessTimer > 0f)
-            parrySuccessTimer -= Time.deltaTime;
 
         if (hitstopTimer > 0f)
         {
@@ -138,7 +142,6 @@ public class PlayerCombat : MonoBehaviour
 
         UpdateSwingHitbox();
 
-        UpdateBlock();
         RegenerateStamina();
 
         // Fire a buffered combo click only after the current swing finishes (>= 0.85 normalizedTime).
@@ -152,34 +155,65 @@ public class PlayerCombat : MonoBehaviour
             animator.SetBool(IsBlockingHash, IsBlocking);
     }
 
-#if UNITY_EDITOR
     private void OnGUI()
     {
+        if (Time.timeScale == 0f) return;
+        if (guardStyle == null)
+        {
+            guardStyle = new GUIStyle(GUI.skin.box)
+            {
+                fontSize = 17,
+                alignment = TextAnchor.MiddleCenter
+            };
+        }
+
         float center = Screen.width * 0.5f;
+        string guard = CanGuard
+            ? $"{(IsBlocking ? "BLOCKING" : "GUARD")}  {guardCharges} / {GuardCapacity}"
+            : $"GUARD BROKEN  {Mathf.Max(0f, guardReadyTime - Time.time):0.0}s";
+        GUI.Box(new Rect(center - 110f, 18f, 220f, 68f), "", guardStyle);
+        GUI.Label(new Rect(center - 100f, 22f, 200f, 25f), guard, guardStyle);
+        Color previous = GUI.color;
+        if (CanGuard)
+        {
+            for (int i = 0; i < GuardCapacity; i++)
+            {
+                GUI.color = i < guardCharges ? new Color(0.40f, 0.77f, 1f) : Color.gray;
+                GUI.DrawTexture(new Rect(center - 58f + i * 40f, 49f, 36f, 7f), Texture2D.whiteTexture);
+            }
+        }
+        GUI.color = previous;
+        GUI.Label(new Rect(center - 100f, 59f, 200f, 22f),
+            $"STAMINA  {Mathf.CeilToInt(CurrentStamina)} / {Mathf.CeilToInt(maxStamina)}", guardStyle);
 
-        if (parrySuccessTimer > 0f)
-            GUI.Box(new Rect(center - 90f, 20f, 180f, 40f), "PARRY!");
-        else if (parryTimer > 0f)
-            GUI.Box(new Rect(center - 90f, 20f, 180f, 40f), "PARRY READY");
-        else if (IsBlocking)
-            GUI.Box(new Rect(center - 90f, 20f, 180f, 40f), "BLOCKING");
-
-        GUI.Box(new Rect(center - 90f, 66f, 180f, 30f),
-            $"STAMINA: {Mathf.CeilToInt(CurrentStamina)} / {Mathf.CeilToInt(maxStamina)}");
     }
-#endif
 
     public bool TryParry()
     {
-        if (parryTimer <= 0f)
+        if (parryTimer <= 0f || !CanGuard || IsAttacking)
             return false;
 
         parryTimer = 0f;
-        parrySuccessTimer = 0.8f;
+        CombatFeedback.Show(transform, "PARRY", Color.yellow);
+        CombatFeedback.Play(transform, CombatFeedback.Sound.Parry);
         TriggerBlockImpact();
         OnParrySuccess?.Invoke();
         Debug.Log("Parry!");
         return true;
+    }
+
+    public void RegisterBlock()
+    {
+        if (!CanGuard) return;
+        guardCharges--;
+        TriggerBlockImpact();
+        CombatFeedback.Show(transform, CanGuard ? "BLOCK" : "GUARD BROKEN", Color.cyan);
+        CombatFeedback.Play(transform, CombatFeedback.Sound.ShieldBlock);
+        if (!CanGuard)
+        {
+            guardReadyTime = Time.time + guardRecoveryTime;
+            parryTimer = 0f;
+        }
     }
 
     public void TriggerBlockImpact()
@@ -190,7 +224,7 @@ public class PlayerCombat : MonoBehaviour
 
     private void OnAttackPerformed(InputAction.CallbackContext ctx)
     {
-        bool blockActive = IsBlocking || (IsBlockHeld && CurrentStamina > 0f);
+        bool blockActive = WantsToBlock;
         if ((health != null && health.IsDead) || blockActive)
             return;
 
@@ -230,7 +264,7 @@ public class PlayerCombat : MonoBehaviour
 
     private void ExecuteAttack()
     {
-        bool blockActive = IsBlocking || (IsBlockHeld && CurrentStamina > 0f);
+        bool blockActive = WantsToBlock;
         if ((health != null && health.IsDead) || blockActive || !ConsumeStamina(attackStaminaCost))
             return;
 
@@ -261,6 +295,7 @@ public class PlayerCombat : MonoBehaviour
         {
             // Refresh in case Inspector values changed during testing.
             swordHitbox.Configure(gameObject, enemyLayer, attackDamage);
+            swordHitbox.EndSwing();
             swingWindowOpen = false;
         }
         else
@@ -304,6 +339,8 @@ public class PlayerCombat : MonoBehaviour
             swingWindowOpen = false;
             swordHitbox.EndSwing();
         }
+
+        if (swingWindowOpen) swordHitbox.CheckForwardReach(attackRange);
     }
 
     private void PerformHitCheck()
@@ -324,21 +361,8 @@ public class PlayerCombat : MonoBehaviour
 
     private void OnBlockPerformed(InputAction.CallbackContext ctx)
     {
-        if (CurrentStamina > 0f)
+        if (WantsToBlock)
             parryTimer = parryWindow;
-    }
-
-    private void UpdateBlock()
-    {
-        IsBlocking = IsBlockHeld && CurrentStamina > 0f;
-        if (!IsBlocking)
-            return;
-
-        float drain = blockStaminaDrainPerSec * Time.deltaTime;
-        IsBlocking = CurrentStamina > drain;
-        if (!IsBlocking)
-            parryTimer = 0f;
-        ConsumeStamina(Mathf.Min(drain, CurrentStamina));
     }
 
     private bool ConsumeStamina(float amount)
@@ -354,7 +378,7 @@ public class PlayerCombat : MonoBehaviour
 
     private void RegenerateStamina()
     {
-        if (IsBlockHeld || Time.time - lastStaminaUseTime < staminaRegenDelay || CurrentStamina >= maxStamina)
+        if (Time.time - lastStaminaUseTime < staminaRegenDelay || CurrentStamina >= maxStamina)
             return;
 
         CurrentStamina = Mathf.Min(maxStamina, CurrentStamina + staminaRegenRate * Time.deltaTime);

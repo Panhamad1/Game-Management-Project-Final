@@ -4,13 +4,9 @@ public class WaterHazard : MonoBehaviour
 {
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player"))
-        {
-            Debug.Log("Player fell into the water!");
-        }
-        else if (other.CompareTag("Enemy"))
-        {
-            Debug.Log("Enemy fell into the water!");
-        }
+        if (other is not CharacterController) return;
+
+        if (other.TryGetComponent(out PlayerHealth player)) player.DieInWater();
+        else if (other.TryGetComponent(out EnemyHealth enemy)) enemy.DieInWater();
     }
 }

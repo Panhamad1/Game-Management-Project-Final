@@ -14,9 +14,11 @@ public class EnemyController : MonoBehaviour
     private const int ComboDamage = 10;
     private const float StaggerDuration = 1.5f;
     private CharacterController controller;
+    private float fallSpeed;
     private float nextAttackTime;
     private float staggerUntil;
     private bool windingUp;
+    private bool heavyAttack;
     private bool comboNext;
     private int comboHitsLeft;
 
@@ -47,6 +49,10 @@ public class EnemyController : MonoBehaviour
 
     private void Update()
     {
+        fallSpeed += 9.81f * Time.deltaTime;
+        CollisionFlags ground = controller.Move(Vector3.down * (fallSpeed * Time.deltaTime));
+        if ((ground & CollisionFlags.Below) != 0) fallSpeed = 2f;
+
         if (staggerUntil > 0f)
         {
             if (Time.time < staggerUntil) return;
@@ -65,7 +71,7 @@ public class EnemyController : MonoBehaviour
         Vector3 direction = target.position - transform.position;
         direction.y = 0f;
         float distance = direction.magnitude;
-        if (distance > 0.001f)
+        if (distance > 0.001f && !heavyAttack)
         {
             transform.rotation = Quaternion.LookRotation(direction);
         }
@@ -76,7 +82,8 @@ public class EnemyController : MonoBehaviour
 
         if (windingUp)
         {
-            UpdateAttack(inRange, health);
+            bool facingTarget = !heavyAttack || Vector3.Dot(transform.forward, direction.normalized) >= 0.6f;
+            UpdateAttack(inRange && facingTarget, health);
         }
         else if (!inRange)
         {
@@ -88,8 +95,13 @@ public class EnemyController : MonoBehaviour
             windingUp = true;
             bool isCombo = comboNext;
             comboNext = animationDriver.HasCombo && !comboNext;
+            heavyAttack = animationDriver.HasCombo && !isCombo;
             comboHitsLeft = isCombo ? 2 : 0;
             animationDriver.PlayAttack(isCombo);
+            if (heavyAttack)
+                CombatFeedback.Show(transform, "HEAVY ATTACK", new Color(1f, 0.55f, 0.3f));
+            else if (animationDriver.HasShield)
+                CombatFeedback.Show(transform, "GUARD OPEN", Color.yellow);
         }
     }
 
@@ -147,6 +159,7 @@ public class EnemyController : MonoBehaviour
     private void ResetAttack()
     {
         windingUp = false;
+        heavyAttack = false;
         comboHitsLeft = 0;
     }
 }

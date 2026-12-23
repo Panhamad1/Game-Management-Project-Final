@@ -32,7 +32,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _ColorTexture:
-        m_Texture: {fileID: 2800000, guid: 3e6873824403c0f49b1d0976b899383c, type: 3}
+        m_Texture: {fileID: 2800000, guid: 38391ad4311c4f7997c6649fad0439b4, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _EmissionTexture:
@@ -40,7 +40,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _NoiseTexture:
-        m_Texture: {fileID: 2800000, guid: 085bb26373f46eb4da818016772c8157, type: 3}
+        m_Texture: {fileID: 2800000, guid: ca4a5d898bf54520bdef6b9033c0b94b, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _NormalMapTexture:

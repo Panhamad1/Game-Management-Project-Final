@@ -17,6 +17,7 @@ public class GameManager : MonoBehaviour
     private IDamageable playerHealth;
     private PlayerHealth player;
     private float startingHealth;
+    private float waveAnnouncementUntil;
 
     private GUIStyle textStyle;
     private static readonly Color Panel = new Color(0.05f, 0.07f, 0.10f, 0.94f);
@@ -71,7 +72,12 @@ public class GameManager : MonoBehaviour
         else if (!waves.HasActiveEnemy)
         {
             if (waves.WaveNumber == waves.WaveCount) EndFight(FightState.Victory);
-            else waves.SpawnNextWave();
+            else
+            {
+                int previousWave = waves.WaveNumber;
+                waves.SpawnNextWave();
+                if (waves.WaveNumber != previousWave) waveAnnouncementUntil = Time.time + 2.6f;
+            }
         }
     }
 
@@ -126,8 +132,19 @@ public class GameManager : MonoBehaviour
 
     private void DrawFightInfo(float width)
     {
-        if (waves.WaveNumber == 0) return;
+        if (waves.WaveNumber == 0)
+        {
+            DrawBanner("Gates opening");
+            return;
+        }
         DrawBanner(waves.EnemyName, $"WAVE {waves.WaveNumber} / {waves.WaveCount}");
+        if (Time.time < waveAnnouncementUntil && Time.timeScale > 0f)
+        {
+            float xCenter = (width - 368f) / 2f;
+            Fill(new Rect(xCenter, 108, 368, 78), Panel);
+            Label(new Rect(xCenter, 112, 368, 26), $"WAVE {waves.WaveNumber} / {waves.WaveCount}", 18, Gold);
+            Label(new Rect(xCenter, 138, 368, 40), waves.EnemyName, 27, Color.white);
+        }
 
         EnemyHealth enemy = waves.CurrentEnemyHealth;
         if (enemy != null)
