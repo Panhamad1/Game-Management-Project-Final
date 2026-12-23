@@ -9,6 +9,9 @@ public class GameManager : MonoBehaviour
 
     [SerializeField] private StartMode startMode = StartMode.StartScreen;
 
+    [SerializeField] private Transform playerSpawn;
+    [SerializeField] private GameEndScreenController endScreen;
+
     private FightState state;
     private WaveManager waves;
     private IDamageable playerHealth;
@@ -35,6 +38,14 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
+        if (playerSpawn != null)
+        {
+            CharacterController body = waves.Player.GetComponent<CharacterController>();
+            float offset = body != null ? (body.height * .5f - body.center.y) * waves.Player.localScale.y : 0f;
+            waves.Player.SetPositionAndRotation(playerSpawn.position + Vector3.up * offset, playerSpawn.rotation);
+            Physics.SyncTransforms();
+        }
+
         player = waves.Player.GetComponent<PlayerHealth>();
         if (player != null) startingHealth = player.CurrentHealth;
 
@@ -68,6 +79,11 @@ public class GameManager : MonoBehaviour
     {
         state = result;
         SetPlayerControls(false);
+        if (endScreen != null)
+        {
+            if (result == FightState.Victory) endScreen.ShowVictory();
+            else endScreen.ShowDefeat();
+        }
         Debug.Log(result == FightState.Victory ? "Victory! All waves cleared." : "Defeat! The player was defeated.", this);
     }
 
@@ -87,6 +103,7 @@ public class GameManager : MonoBehaviour
 
     private void OnGUI()
     {
+        if (endScreen != null && endScreen.HasEnded) return;
         if (textStyle == null) textStyle = new GUIStyle(GUI.skin.label);
 
         // Scale the layout together so it fits smaller Game views.

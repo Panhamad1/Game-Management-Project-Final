@@ -2,7 +2,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 /// <summary>Creates a polished, self-contained 16:9 main menu scene for Arena of Iron.</summary>
@@ -113,6 +113,7 @@ public static class ArenaOfIronMenuBuilder
     scrim.GetComponent<Image>().color = new Color(0.035f, 0.03f, 0.026f, 0.45f); // 0.45 opacity keeps arena visible
 
     // --- CENTER TITLE ---
+    var menuButtons = canvasObject.AddComponent<MainMenuButtons>();
     Text(canvasObject.transform, "ARENA OF IRON", 80, Gold, FontStyle.Bold, TextAnchor.MiddleCenter,
         new Vector2(0.15f, 0.65f), new Vector2(0.85f, 0.80f));
 
@@ -157,15 +158,10 @@ public static class ArenaOfIronMenuBuilder
         Anchor(accent, Vector2.zero, new Vector2(0.015f, 1), Vector2.zero, Vector2.zero);
         accent.GetComponent<Image>().color = i == 0 ? Gold : new Color(0.55f, 0.20f, 0.15f, 0.85f);
 
-        if (i == 0) button.onClick.AddListener(() => SceneManager.LoadScene("PauseMenu"));
-        else if (i == 3) { button.onClick.AddListener(() => {
-        #if UNITY_EDITOR
-                UnityEditor.EditorApplication.isPlaying = false;
-        #else
-                Application.Quit();
-        #endif
-            });
-        }else button.onClick.AddListener(() => Debug.Log(labels[i] + " menu selected. Connect this button to the relevant panel when ready."));
+        if (i == 0)
+            UnityEditor.Events.UnityEventTools.AddPersistentListener(button.onClick, menuButtons.Play);
+        else if (i == 3)
+            UnityEditor.Events.UnityEventTools.AddPersistentListener(button.onClick, menuButtons.Quit);
     }
 
     // --- CENTER FOOTER ---
@@ -176,7 +172,7 @@ public static class ArenaOfIronMenuBuilder
     private static void EnsureEventSystem()
     {
         var events = new GameObject("EventSystem", typeof(EventSystem));
-        events.AddComponent<StandaloneInputModule>();
+        events.AddComponent<InputSystemUIInputModule>();
     }
     private static Material MakeMaterial(Color color)
     {
