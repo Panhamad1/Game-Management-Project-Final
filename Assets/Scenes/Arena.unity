@@ -26055,7 +26055,10 @@ MonoBehaviour:
   - {fileID: 3005, guid: f94695132ee44715a11ca8704cc05837, type: 3}
   - {fileID: 3005, guid: a2b347beb35b46bbad495b2feb29e4c2, type: 3}
   - {fileID: 3005, guid: 380d6e56595c4979bdaaae37e923058d, type: 3}
-  entrance: {fileID: 496596302}
+  entrances:
+  - {fileID: 496596302}
+  - {fileID: 997805597}
+  - {fileID: 1867202876}
   entryTarget: {fileID: 10000000967}
 --- !u!114 &10000000965
 MonoBehaviour:
@@ -26085,7 +26088,7 @@ Transform:
   m_GameObject: {fileID: 10000000966}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 11}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
   m_Father: {fileID: 10000000963}

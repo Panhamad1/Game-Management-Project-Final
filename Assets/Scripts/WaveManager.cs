@@ -6,12 +6,12 @@ public class WaveManager : MonoBehaviour
     [SerializeField] private Transform spawnPoint;
     [SerializeField] private EnemyController[] waves;
 
-    [SerializeField] private ArenaEntrance entrance;
+    [SerializeField] private ArenaEntrance[] entrances;
     [SerializeField] private Transform entryTarget;
 
     private EnemyController currentEnemy;
-    private bool enteringArena;
-    private bool crossingBridge;
+    private ArenaEntrance nextEntrance;
+    private ArenaEntrance activeEntrance;
 
     public Transform Player => player;
     public int WaveNumber { get; private set; }
@@ -20,10 +20,21 @@ public class WaveManager : MonoBehaviour
     public int WaveCount => waves == null ? 0 : waves.Length;
     public bool HasActiveEnemy => currentEnemy != null;
 
+    private bool UsesEntrances => entrances != null && entrances.Length > 0;
+
     public bool IsConfigured()
     {
-        if (entrance != null && (entryTarget == null || entrance.enemySpawn == null || entrance.door == null || entrance.bridge == null)) return false;
-        if (player == null || spawnPoint == null || WaveCount == 0) return false;
+        if (player == null || WaveCount == 0) return false;
+        if (!UsesEntrances && spawnPoint == null) return false;
+        if (UsesEntrances && entryTarget == null) return false;
+        if (UsesEntrances)
+        {
+            foreach (ArenaEntrance entrance in entrances)
+            {
+                if (entrance == null || entrance.enemySpawn == null ||
+                    entrance.door == null || entrance.bridge == null) return false;
+            }
+        }
 
         foreach (EnemyController prefab in waves)
         {
@@ -37,7 +48,20 @@ public class WaveManager : MonoBehaviour
     public void SpawnNextWave()
     {
         if (HasActiveEnemy || WaveNumber >= WaveCount) return;
-        if (entrance != null && !entrance.IsClosed) return;
+        if (UsesEntrances)
+        {
+            if (nextEntrance == null)
+            {
+                // Open the chambers once so later waves can use any entrance.
+                if (WaveNumber == 0)
+                {
+                    foreach (ArenaEntrance entrance in entrances) entrance.OpenEntrance();
+                }
+
+                nextEntrance = entrances[WaveNumber == 0 ? 0 : Random.Range(0, entrances.Length)];
+            }
+            if (!nextEntrance.IsReady) return;
+        }
 
         EnemyController prefab = waves[WaveNumber];
         EnemyName = prefab.name switch
@@ -51,21 +75,13 @@ public class WaveManager : MonoBehaviour
         // The spawn marker sits on the floor. The capsule's pivot is at its center.
         CharacterController body = prefab.GetComponent<CharacterController>();
         float heightAboveGround = (body.height * 0.5f - body.center.y) * prefab.transform.localScale.y;
-        Transform spawn = entrance != null ? entrance.enemySpawn : spawnPoint;
+        Transform spawn = nextEntrance != null ? nextEntrance.enemySpawn : spawnPoint;
         Vector3 position = spawn.position + Vector3.up * heightAboveGround;
         currentEnemy = Instantiate(prefab, position, spawn.rotation);
 
-        if (entrance != null)
-        {
-            enteringArena = true;
-            crossingBridge = false;
-            currentEnemy.SetTarget(null);
-            entrance.OpenEntrance();
-        }
-        else
-        {
-            currentEnemy.SetTarget(player);
-        }
+        activeEntrance = nextEntrance;
+        nextEntrance = null;
+        currentEnemy.SetTarget(activeEntrance != null ? entryTarget : player);
 
         CurrentEnemyHealth = currentEnemy.GetComponent<EnemyHealth>();
 
@@ -80,30 +96,14 @@ public class WaveManager : MonoBehaviour
 
     private void Update()
     {
-        if (!enteringArena || !entrance.IsReady) return;
+        if (activeEntrance == null || !HasActiveEnemy || !CurrentEnemyHealth.IsAlive) return;
 
-        if (!HasActiveEnemy || !CurrentEnemyHealth.IsAlive)
-        {
-            enteringArena = false;
-            entrance.CloseEntrance();
-            return;
-        }
+        // Keep the enemy on a straight route across the bridge before it chases the player.
+        Vector3 fromCenter = currentEnemy.transform.position - entryTarget.position;
+        fromCenter.y = 0f;
+        if (fromCenter.sqrMagnitude > 13f * 13f) return;
 
-        if (!crossingBridge)
-        {
-            crossingBridge = true;
-            currentEnemy.SetTarget(entryTarget);
-        }
-
-        // Give both fighters room on the arena side before pulling the bridge away.
-        Vector3 inward = entryTarget.position - entrance.enemySpawn.position;
-        inward.y = 0f;
-        Vector3 crossingLine = entryTarget.position - inward.normalized * 2f;
-        if (Vector3.Dot(currentEnemy.transform.position - crossingLine, inward) < 0f ||
-            Vector3.Dot(player.position - crossingLine, inward) < 0f) return;
-
-        enteringArena = false;
         currentEnemy.SetTarget(player);
-        entrance.CloseEntrance();
+        activeEntrance = null;
     }
 }
