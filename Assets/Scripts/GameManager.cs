@@ -112,13 +112,27 @@ public class GameManager : MonoBehaviour
         if (waves.WaveNumber == 0) return;
         DrawBanner(waves.EnemyName, $"WAVE {waves.WaveNumber} / {waves.WaveCount}");
 
-        if (player == null || startingHealth <= 0f) return;
+        EnemyHealth enemy = waves.CurrentEnemyHealth;
+        if (enemy != null)
+        {
+            Fill(new Rect(24, 110, 316, 68), Panel);
+            Fill(new Rect(24, 110, 5, 68), Gold);
+            DrawHealthBar(44, 103, 276, enemy.CurrentHealth, enemy.MaxHealth);
+        }
+
+        if (player == null) return;
         float x = width - 284f;
         Fill(new Rect(x, 24, 260, 86), Panel);
-        Label(new Rect(x, 32, 260, 40), $"HP   {player.CurrentHealth:0.#} / {startingHealth:0.#}", 25, Color.white);
-        Fill(new Rect(x + 20, 79, 220, 12), Color.black);
-        float remaining = Mathf.Clamp01(player.CurrentHealth / startingHealth);
-        Fill(new Rect(x + 20, 79, 220 * remaining, 12), Red);
+        DrawHealthBar(x + 20, 32, 220, player.CurrentHealth, startingHealth);
+    }
+
+    private void DrawHealthBar(float x, float y, float width, float current, float maximum)
+    {
+        if (maximum <= 0f) return;
+        Label(new Rect(x, y, width, 40), $"HP   {current:0.#} / {maximum:0.#}", 25, Color.white);
+        Fill(new Rect(x, y + 47, width, 12), Color.black);
+        float remaining = Mathf.Clamp01(current / maximum);
+        Fill(new Rect(x, y + 47, width * remaining, 12), Red);
     }
 
     private void DrawBanner(string title, string wave = "")

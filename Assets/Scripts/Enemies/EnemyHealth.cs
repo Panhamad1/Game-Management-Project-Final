@@ -6,6 +6,8 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     [SerializeField] private bool blocksFrontHits;
 
     public bool IsAlive => health > 0;
+    public float CurrentHealth => health;
+    public float MaxHealth { get; private set; }
     public int ShieldStamina => shieldStamina;
     public int ShieldCapacity => MaxShieldStamina;
 
@@ -20,6 +22,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
 
     private void Awake()
     {
+        MaxHealth = health;
         enemyController = GetComponent<EnemyController>();
         animatedModel = GetComponentInChildren<EnemyAnimator>();
 

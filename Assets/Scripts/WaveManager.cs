@@ -11,6 +11,7 @@ public class WaveManager : MonoBehaviour
     public Transform Player => player;
     public int WaveNumber { get; private set; }
     public string EnemyName { get; private set; }
+    public EnemyHealth CurrentEnemyHealth { get; private set; }
     public int WaveCount => waves == null ? 0 : waves.Length;
     public bool HasActiveEnemy => currentEnemy != null;
 
@@ -47,10 +48,11 @@ public class WaveManager : MonoBehaviour
 
         currentEnemy = Instantiate(prefab, position, spawnPoint.rotation);
         currentEnemy.SetTarget(player);
+        CurrentEnemyHealth = currentEnemy.GetComponent<EnemyHealth>();
 
         if (player.TryGetComponent(out TestPlayerAttack testAttack))
         {
-            testAttack.SetTarget(currentEnemy.GetComponent<EnemyHealth>());
+            testAttack.SetTarget(CurrentEnemyHealth);
         }
 
         WaveNumber++;
