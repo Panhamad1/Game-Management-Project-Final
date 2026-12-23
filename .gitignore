@@ -41,3 +41,6 @@
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Ignore large Blender archive
+Assets/LoafbrrAssets/ModularArena/ModularArenas_blend.zip
