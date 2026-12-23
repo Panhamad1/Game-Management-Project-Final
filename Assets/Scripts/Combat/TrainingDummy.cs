@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Simple sandbox target that implements IDamageable so you can test combos without EnemyAI.
+// Use this stationary target to test player combos.
 public class TrainingDummy : MonoBehaviour, IDamageable
 {
     [SerializeField] private float maxHealth = 100f;

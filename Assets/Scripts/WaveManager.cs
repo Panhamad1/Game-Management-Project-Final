@@ -4,12 +4,13 @@ public class WaveManager : MonoBehaviour
 {
     [SerializeField] private Transform player;
     [SerializeField] private Transform spawnPoint;
-    [SerializeField] private EnemyAI[] waves;
+    [SerializeField] private EnemyController[] waves;
 
-    private EnemyAI currentEnemy;
+    private EnemyController currentEnemy;
 
     public Transform Player => player;
     public int WaveNumber { get; private set; }
+    public string EnemyName { get; private set; }
     public int WaveCount => waves == null ? 0 : waves.Length;
     public bool HasActiveEnemy => currentEnemy != null;
 
@@ -17,7 +18,7 @@ public class WaveManager : MonoBehaviour
     {
         if (player == null || spawnPoint == null || WaveCount == 0) return false;
 
-        foreach (EnemyAI prefab in waves)
+        foreach (EnemyController prefab in waves)
         {
             if (prefab == null || !prefab.TryGetComponent(out EnemyHealth _) ||
                 !prefab.TryGetComponent(out CharacterController _)) return false;
@@ -30,7 +31,14 @@ public class WaveManager : MonoBehaviour
     {
         if (HasActiveEnemy || WaveNumber >= WaveCount) return;
 
-        EnemyAI prefab = waves[WaveNumber];
+        EnemyController prefab = waves[WaveNumber];
+        EnemyName = prefab.name switch
+        {
+            "LightGladiator" => "Light Gladiator",
+            "ShieldBearer" => "Shield Bearer",
+            "ArenaChampion" => "Arena Champion",
+            _ => prefab.name
+        };
 
         // The spawn marker sits on the floor. The capsule's pivot is at its center.
         CharacterController body = prefab.GetComponent<CharacterController>();

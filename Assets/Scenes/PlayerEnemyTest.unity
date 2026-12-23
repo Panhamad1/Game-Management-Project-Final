@@ -215,7 +215,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b141e2c4d5004a14bc71bde347c53fc4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  attackDamage: 20
+  attackDamage: 15
   attackRange: 2
   attackRadius: 1
   swingActiveStartNormalized: 0.18

@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 public class PlayerCombat : MonoBehaviour
 {
     [Header("Attack")]
-    [SerializeField] private float attackDamage = 20f;
+    [SerializeField] private float attackDamage = 15f;
     [SerializeField] private float attackRange = 1.9f;
     [SerializeField] private float attackRadius = 0.85f;
     [SerializeField] private float swingActiveStartNormalized = 0.18f;

@@ -16,11 +16,11 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     private Material enemyMaterial;
     private Color originalColor;
     private EnemyAnimator animatedModel;
-    private EnemyAI enemyAI;
+    private EnemyController enemyController;
 
     private void Awake()
     {
-        enemyAI = GetComponent<EnemyAI>();
+        enemyController = GetComponent<EnemyController>();
         animatedModel = GetComponentInChildren<EnemyAnimator>();
 
         // The Champion's sword comes before its body in the hierarchy.
@@ -52,7 +52,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         if (!IsAlive || float.IsNaN(damage) || float.IsInfinity(damage) || damage <= 0f) return;
 
         if (attackerPosition.HasValue && blocksFrontHits && shieldStamina > 0 &&
-            (enemyAI == null || enemyAI.CanBlock))
+            (enemyController == null || enemyController.CanBlock))
         {
             Vector3 toAttacker = attackerPosition.Value - transform.position;
             toAttacker.y = 0f;
@@ -78,7 +78,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
             return;
         }
 
-        if (enemyAI != null) enemyAI.BreakGuard(ShieldRecoveryTime);
+        if (enemyController != null) enemyController.BreakGuard(ShieldRecoveryTime);
         Debug.Log("Shield guard broken!", this);
         Invoke(nameof(RestoreShield), ShieldRecoveryTime);
     }
@@ -100,7 +100,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         if (health == 0)
         {
             Debug.Log("Enemy died!", this);
-            if (enemyAI != null) enemyAI.enabled = false;
+            if (enemyController != null) enemyController.enabled = false;
             Destroy(gameObject, HitFlashDuration);
         }
     }
