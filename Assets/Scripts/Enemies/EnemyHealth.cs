@@ -22,45 +22,39 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     {
         enemyAI = GetComponent<EnemyAI>();
         animatedModel = GetComponentInChildren<EnemyAnimator>();
-        if (animatedModel != null)
+
+        // The Champion's sword comes before its body in the hierarchy.
+        Renderer body = GetComponentInChildren<SkinnedMeshRenderer>();
+        if (body == null) body = GetComponentInChildren<Renderer>();
+        if (body == null || body.sharedMaterial == null) return;
+
+        Material sharedMaterial = body.sharedMaterial;
+        enemyMaterial = body.material;
+        originalColor = enemyMaterial.color;
+        foreach (Renderer part in GetComponentsInChildren<Renderer>())
         {
-            Renderer[] renderers = animatedModel.GetComponentsInChildren<Renderer>();
-            if (renderers.Length == 0) return;
-
-            Material sharedMaterial = renderers[0].sharedMaterial;
-            if (sharedMaterial == null) return;
-
-            enemyMaterial = renderers[0].material;
-            originalColor = enemyMaterial.color;
-            foreach (Renderer part in renderers)
-            {
-                if (part.sharedMaterial == sharedMaterial) part.sharedMaterial = enemyMaterial;
-            }
-            return;
-        }
-
-        Renderer enemyRenderer = GetComponentInChildren<Renderer>();
-        if (enemyRenderer != null)
-        {
-            enemyMaterial = enemyRenderer.material;
-            originalColor = enemyMaterial.color;
+            if (part.sharedMaterial == sharedMaterial) part.sharedMaterial = enemyMaterial;
         }
     }
 
     public void TakeDamage(float damage, System.Action onParried = null)
     {
-        if (blocksFrontHits) return;
-
-        ApplyDamage(damage);
+        if (!blocksFrontHits) ReceiveHit(damage, null);
     }
 
     public void TakeDamage(float damage, Vector3 attackerPosition)
     {
+        ReceiveHit(damage, attackerPosition);
+    }
+
+    private void ReceiveHit(float damage, Vector3? attackerPosition)
+    {
         if (!IsAlive || float.IsNaN(damage) || float.IsInfinity(damage) || damage <= 0f) return;
 
-        if (blocksFrontHits && shieldStamina > 0 && (enemyAI == null || enemyAI.CanBlock))
+        if (attackerPosition.HasValue && blocksFrontHits && shieldStamina > 0 &&
+            (enemyAI == null || enemyAI.CanBlock))
         {
-            Vector3 toAttacker = attackerPosition - transform.position;
+            Vector3 toAttacker = attackerPosition.Value - transform.position;
             toAttacker.y = 0f;
             Vector3 forward = transform.forward;
             forward.y = 0f;
@@ -99,8 +93,6 @@ public class EnemyHealth : MonoBehaviour, IDamageable
 
     private void ApplyDamage(float damage)
     {
-        if (!IsAlive || float.IsNaN(damage) || float.IsInfinity(damage) || damage <= 0f) return;
-
         health = Mathf.Max(0, health - damage);
         Debug.Log("Enemy HP: " + health, this);
         FlashRed();
@@ -130,12 +122,6 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     private void OnDestroy()
     {
         if (enemyMaterial != null) Destroy(enemyMaterial);
-    }
-
-    [ContextMenu("Test: Take 10 Damage")]
-    private void TestDamage()
-    {
-        TestHit(-transform.forward);
     }
 
     [ContextMenu("Test Hit: Front")]

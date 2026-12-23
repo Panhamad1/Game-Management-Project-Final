@@ -2864,10 +2864,6 @@ PrefabInstance:
       propertyPath: target
       value:
       objectReference: {fileID: 1001}
-    - target: {fileID: 3005, guid: a2b347beb35b46bbad495b2feb29e4c2, type: 3}
-      propertyPath: showPlaceholderWindup
-      value: 1
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

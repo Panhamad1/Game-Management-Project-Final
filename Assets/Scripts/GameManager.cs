@@ -13,6 +13,9 @@ public class GameManager : MonoBehaviour
     private IDamageable playerHealth;
     private GUIStyle statusStyle;
 
+    private bool CanRetry => (state == FightState.Victory || state == FightState.Defeat)
+        && gameObject.scene.buildIndex >= 0;
+
     private void Awake()
     {
         waves = GetComponent<WaveManager>();
@@ -65,13 +68,7 @@ public class GameManager : MonoBehaviour
 
     public void Retry()
     {
-        if (state != FightState.Victory && state != FightState.Defeat) return;
-
-        Scene scene = gameObject.scene;
-        if (scene.buildIndex >= 0)
-        {
-            SceneManager.LoadScene(scene.buildIndex);
-        }
+        if (CanRetry) SceneManager.LoadScene(gameObject.scene.buildIndex);
     }
 
     private void OnGUI()
@@ -96,9 +93,7 @@ public class GameManager : MonoBehaviour
         };
 
         GUI.Box(new Rect(x, 110f, width, 42f), label, statusStyle);
-        bool finished = state == FightState.Victory || state == FightState.Defeat;
-        if (finished && gameObject.scene.buildIndex >= 0 &&
-            GUI.Button(new Rect(x, 158f, width, 34f), "Retry"))
+        if (CanRetry && GUI.Button(new Rect(x, 158f, width, 34f), "Retry"))
         {
             Retry();
         }
