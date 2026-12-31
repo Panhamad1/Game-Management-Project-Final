@@ -8,7 +8,7 @@ A third-person sword fighting game built in Unity for a team game development pr
 
 | Wave 1 · Light Gladiator | Wave 2 · Shield Bearer | Wave 3 · Arena Champion |
 | --- | --- | --- |
-| ![Light Gladiator approaching as the first wave begins](docs/screenshots/first-wave.png) | ![Shield Bearer advancing with sword and shield in the Wave 2 test scene](docs/screenshots/shield-bearer.png) | ![The Arena Champion preparing a heavy attack](docs/screenshots/arena-champion.png) |
+| ![Light Gladiator raising a sword beside the player in the arena](docs/screenshots/first-wave.png) | ![Shield Bearer facing the player at close range in the arena](docs/screenshots/shield-bearer.png) | ![The Arena Champion preparing a heavy attack](docs/screenshots/arena-champion.png) |
 
 ## Open the project in Unity
 
