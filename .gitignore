@@ -44,3 +44,13 @@ Desktop.ini
 
 # Ignore large Blender archive
 Assets/LoafbrrAssets/ModularArena/ModularArenas_blend.zip
+
+# Download from Poly Molly for local development. Ship it inside the built game.
+/Assets/Models/Enemies/LightGladiator/RomanGladiator.glb
+/Assets/Models/Enemies/LightGladiator/RomanGladiator.glb.meta
+/Assets/LoafbrrAssets/ModularArena/ModularArenas_blend.zip.meta
+
+# Unity recovery scenes and raw screenshot captures
+/Assets/_Recovery/
+/Assets/_Recovery.meta
+/Screenshots/
