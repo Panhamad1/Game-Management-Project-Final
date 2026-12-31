@@ -2,9 +2,9 @@
 
 A third-person sword fighting game built in Unity for a team game development project. Survive three duels in a colosseum surrounded by a moat. Each opponent crosses a retractable bridge into the arena. Watch the entrances between rounds and keep enough room to retreat without falling into the water.
 
-| Wave 1 · Light Gladiator | Wave 3 · Arena Champion |
-| --- | --- |
-| ![Light Gladiator approaching as the first wave begins](docs/screenshots/first-wave.png) | ![The Arena Champion preparing a heavy attack](docs/screenshots/arena-champion.png) |
+| Wave 1 · Light Gladiator | Wave 2 · Shield Bearer | Wave 3 · Arena Champion |
+| --- | --- | --- |
+| ![Light Gladiator approaching as the first wave begins](docs/screenshots/first-wave.png) | ![Shield Bearer advancing with sword and shield in the Wave 2 test scene](docs/screenshots/shield-bearer.png) | ![The Arena Champion preparing a heavy attack](docs/screenshots/arena-champion.png) |
 
 ## Run the project
 
