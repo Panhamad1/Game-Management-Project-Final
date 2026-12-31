@@ -1,12 +1,16 @@
 # Arena of Iron
 
+**[Download game for Windows x64 (ZIP, 83.4 MB)](https://github.com/Panhamad1/Game-Management-Project-Final/releases/download/v1.0.0/Arena-of-Iron-Windows-x64.zip)** · **[Download gameplay demo (MP4, 2 min 20 sec)](https://github.com/Panhamad1/Game-Management-Project-Final/releases/download/v1.0.0/Arena-of-Iron-Demo.mp4)**
+
+Extract the entire ZIP, open the **Arena of Iron** folder and run **Arena of Iron.exe**. Keep the data folder and DLLs beside the executable. You can play without installing Unity.
+
 A third-person sword fighting game built in Unity for a team game development project. Survive three duels in a colosseum surrounded by a moat. Each opponent crosses a retractable bridge into the arena. Watch the entrances between rounds and keep enough room to retreat without falling into the water.
 
 | Wave 1 · Light Gladiator | Wave 2 · Shield Bearer | Wave 3 · Arena Champion |
 | --- | --- | --- |
 | ![Light Gladiator approaching as the first wave begins](docs/screenshots/first-wave.png) | ![Shield Bearer advancing with sword and shield in the Wave 2 test scene](docs/screenshots/shield-bearer.png) | ![The Arena Champion preparing a heavy attack](docs/screenshots/arena-champion.png) |
 
-## Run the project
+## Open the project in Unity
 
 1. Install **Unity 6000.3.8f1** through Unity Hub. For a Windows build, include Windows Build Support.
 2. Clone the repository and add the folder containing `Assets`, `Packages` and `ProjectSettings` to Unity Hub.
@@ -18,7 +22,7 @@ A third-person sword fighting game built in Unity for a team game development pr
 3. Open the project and let Unity finish importing assets and resolving packages.
 4. Open [MainMenu.unity](Assets/Scenes/MainMenu.unity), enter Play mode and select **Play** to load the [arena](Assets/Scenes/Arena.unity).
 
-To build locally, open **File → Build Profiles**, select Windows x86-64 and confirm that MainMenu and Arena are the first two enabled scenes, in that order. Choose **Build** and select an empty output folder. The repository contains the Unity source project. Generated builds stay local.
+To build locally, open **File → Build Profiles**, select Windows x86-64 and confirm that MainMenu and Arena are the first two enabled scenes, in that order. Choose **Build** and select an empty output folder.
 
 ## Controls
 
